@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Investor Risk Profile</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --text:#e7ecff;
+      --muted:#b6c1ffcc;
+      --line:#263556;
+      --accent:#7aa2ff;
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 0%, #162449 0%, var(--bg) 55%) fixed;
+      line-height:1.45;
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:28px 18px 72px;}
+    header{
+      display:flex; gap:18px; align-items:flex-start; justify-content:space-between;
+      padding:22px 22px;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(122,162,255,.14), rgba(122,162,255,.04));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    header:before{
+      content:"";
+      position:absolute; inset:-80px -120px auto auto;
+      width:240px; height:240px;
+      background: radial-gradient(circle at 30% 30%, rgba(122,255,197,.25), transparent 60%);
+      filter: blur(2px);
+      transform: rotate(20deg);
+    }
+    .title{max-width:720px; position:relative; z-index:1;}
+    .kicker{color:var(--muted); font-size:14px; letter-spacing:.3px; margin:0 0 6px}
+    h1{margin:0 0 8px; font-size:34px; line-height:1.1}
+    .sub{margin:0; color:var(--muted); font-size:16px}
+
+    .lang{
+      position:relative; z-index:1;
+      display:flex; gap:8px; align-items:center;
+      padding:8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(17,26,46,.65);
+      box-shadow: 0 10px 24px rgba(0,0,0,.22);
+      align-self:flex-start;
+      white-space:nowrap;
+    }
+    .lang span{
+      color:var(--muted);
+      font-size:12px;
+      padding:0 4px 0 8px;
+    }
+    .lang button{
+      border:1px solid var(--line);
+      background: transparent;
+      color:var(--text);
+      border-radius:999px;
+      padding:7px 10px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      font-size:12px;
+    }
+    .lang button.active{
+      border-color: rgba(255,255,255,.22);
+      background: rgba(122,162,255,.18);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+      margin-top:18px;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column}
+      .lang{align-self:flex-start}
+    }
+
+    .card{
+      border:1px solid var(--line);
+      background: rgba(17,26,46,.78);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    h2{margin:0 0 10px; font-size:18px}
+    p{margin:0 0 10px; color:var(--muted)}
+    .divider{height:1px; background:var(--line); margin:14px 0}
+    form{display:flex; flex-direction:column; gap:14px}
+    .q{
+      padding:14px;
+      border-radius: 14px;
+      border:1px solid rgba(38,53,86,.9);
+      background: rgba(11,18,32,.35);
+    }
+    .q legend{
+      font-weight:650;
+      color:var(--text);
+      margin-bottom:10px;
+      padding:0;
+    }
+    .opt{display:flex; align-items:flex-start; gap:10px; padding:8px 6px}
+    input[type="radio"]{transform: translateY(2px) scale(1.05)}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:6px}
+    button{
+      border:0; cursor:pointer;
+      padding:11px 14px;
+      border-radius: 12px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .primary{
+      background: linear-gradient(135deg, rgba(122,162,255,1), rgba(122,255,197,1));
+      color:#07101f;
+    }
+    .ghost{
+      background: transparent;
+      border:1px solid var(--line);
+      color:var(--text);
+    }
+    .note{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:8px;
+    }
+    .resultBox{
+      display:none;
+      padding:16px;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(122,162,255,.12), rgba(17,26,46,.78));
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      font-size:12px;
+      color:var(--text);
+      margin-bottom:10px;
+      font-weight:800;
+    }
+    .b-conservative{background: rgba(255,210,122,.14)}
+    .b-balanced{background: rgba(122,255,197,.14)}
+    .b-aggressive{background: rgba(255,122,162,.14)}
+    .score{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
+    }
+    ul{margin:10px 0 0 18px; color:var(--muted)}
+    li{margin:6px 0}
+    .small{
+      font-size:12px; color:var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <!-- Removed the "Fundamentals of Business — Webpage Assignment" line -->
+        <h1 data-i18n="heroTitle">What Kind of Investor Are You?</h1>
+        <p class="sub" data-i18n="heroSub">Take a short quiz to estimate your risk tolerance and get personalized, educational advice.</p>
+      </div>
+
+      <div class="lang" role="group" aria-label="Language selector">
+        <span data-i18n="langLabel">Language</span>
+        <button type="button" id="btnEN" class="active" aria-pressed="true">EN</button>
+        <button type="button" id="btnTR" aria-pressed="false">TR</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- MAIN: QUIZ -->
+      <section class="card">
+        <h2 data-i18n="quizTitle">Take the Quiz</h2>
+        <p data-i18n="quizIntro">Answer honestly. There are no “right” answers—this is about your comfort with uncertainty.</p>
+        <div class="divider"></div>
+
+        <form id="quizForm">
+          <!-- Q1 -->
+          <fieldset class="q">
+            <legend data-i18n="q1">1) If your investment drops 15% in one month, what do you do?</legend>
+            <label class="opt"><input type="radio" name="q1" value="0" required><span data-i18n="q1a">Sell immediately to avoid further losses</span></label>
+            <label class="opt"><input type="radio" name="q1" value="1"><span data-i18n="q1b">Wait and monitor the situation</span></label>
+            <label class="opt"><input type="radio" name="q1" value="2"><span data-i18n="q1c">Buy more at a lower price</span></label>
+          </fieldset>
+
+          <!-- Q2 -->
+          <fieldset class="q">
+            <legend data-i18n="q2">2) What is your main investment goal?</legend>
+            <label class="opt"><input type="radio" name="q2" value="0" required><span data-i18n="q2a">Protect my savings</span></label>
+            <label class="opt"><input type="radio" name="q2" value="1"><span data-i18n="q2b">Balance growth and safety</span></label>
+            <label class="opt"><input type="radio" name="q2" value="2"><span data-i18n="q2c">Maximize long-term growth</span></label>
+          </fieldset>
+
+          <!-- Q3 -->
+          <fieldset class="q">
+            <legend data-i18n="q3">3) How long do you plan to keep your investments?</legend>
+            <label class="opt"><input type="radio" name="q3" value="0" required><span data-i18n="q3a">Less than 3 years</span></label>
+            <label class="opt"><input type="radio" name="q3" value="1"><span data-i18n="q3b">3–10 years</span></label>
+            <label class="opt"><input type="radio" name="q3" value="2"><span data-i18n="q3c">More than 10 years</span></label>
+          </fieldset>
+
+          <!-- Q4 (Updated) -->
+          <fieldset class="q">
+            <legend data-i18n="q4">4) Which portfolio feels most comfortable?</legend>
+            <label class="opt"><input type="radio" name="q4" value="0" required><span data-i18n="q4a">Mostly bonds / fixed income</span></label>
+            <label class="opt"><input type="radio" name="q4" value="1"><span data-i18n="q4b">A diversified mix (stocks, bonds, and gold)</span></label>
+            <label class="opt"><input type="radio" name="q4" value="2"><span data-i18n="q4c">Mostly high-volatility assets (stocks and cryptocurrencies)</span></label>
+          </fieldset>
+
+          <!-- Q5 -->
+          <fieldset class="q">
+            <legend data-i18n="q5">5) How stable is your income?</legend>
+            <label class="opt"><input type="radio" name="q5" value="0" required><span data-i18n="q5a">Very stable</span></label>
+            <label class="opt"><input type="radio" name="q5" value="1"><span data-i18n="q5b">Somewhat stable</span></label>
+            <label class="opt"><input type="radio" name="q5" value="2"><span data-i18n="q5c">Unstable but with high growth potential</span></label>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="primary" data-i18n="btnResult">Get My Result</button>
+            <button type="button" class="ghost" id="resetBtn" data-i18n="btnReset">Reset</button>
+          </div>
+          <div class="note" data-i18n="privacyNote">Your answers are not stored anywhere. Everything is calculated in your browser.</div>
+        </form>
+
+        <div class="divider"></div>
+
+        <div id="resultBox" class="resultBox" aria-live="polite">
+          <div id="badge" class="badge"></div>
+          <h2 id="resultTitle" style="margin:0 0 6px;"></h2>
+          <p id="resultSummary" style="margin:0 0 10px;"></p>
+          <div class="score" id="scoreLine"></div>
+
+          <h2 style="margin-top:14px;" data-i18n="adviceTitle">Personalized Advice</h2>
+          <ul id="adviceList"></ul>
+
+          <p class="small" style="margin-top:14px;" data-i18n="disclaimer">
+            Disclaimer: This quiz is for educational purposes only and does not provide financial advice.
+          </p>
+        </div>
+      </section>
+
+      <!-- SIDE: EXPLANATION -->
+      <aside class="card">
+        <h2 data-i18n="whyTitle">Why Risk Tolerance Matters</h2>
+        <p data-i18n="whyText">
+          Investors react differently to uncertainty. Knowing your risk tolerance helps you choose a strategy you can
+          stick with during market ups and downs.
+        </p>
+        <div class="divider"></div>
+
+        <h2 data-i18n="profilesTitle">Investor Profiles Explained</h2>
+        <p><b data-i18n="profConTitle">Conservative</b><span data-i18n="profConText">: prioritizes stability and capital protection.</span></p>
+        <p><b data-i18n="profBalTitle">Balanced</b><span data-i18n="profBalText">: seeks steady growth with controlled risk.</span></p>
+        <p><b data-i18n="profAggTitle">Aggressive</b><span data-i18n="profAggText">: accepts higher volatility for higher long-term returns.</span></p>
+
+        <!-- Removed "About this Project" section entirely -->
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        heroTitle: "What Kind of Investor Are You?",
+        heroSub: "Take a short quiz to estimate your risk tolerance and get personalized, educational advice.",
+        langLabel: "Language",
+        quizTitle: "Take the Quiz",
+        quizIntro: "Answer honestly. There are no “right” answers—this is about your comfort with uncertainty.",
+        q1: "1) If your investment drops 15% in one month, what do you do?",
+        q1a: "Sell immediately to avoid further losses",
+        q1b: "Wait and monitor the situation",
+        q1c: "Buy more at a lower price",
+        q2: "2) What is your main investment goal?",
+        q2a: "Protect my savings",
+        q2b: "Balance growth and safety",
+        q2c: "Maximize long-term growth",
+        q3: "3) How long do you plan to keep your investments?",
+        q3a: "Less than 3 years",
+        q3b: "3–10 years",
+        q3c: "More than 10 years",
+        q4: "4) Which portfolio feels most comfortable?",
+        q4a: "Mostly bonds / fixed income",
+        q4b: "A diversified mix (stocks, bonds, and gold)",
+        q4c: "Mostly high-volatility assets (stocks and cryptocurrencies)",
+        q5: "5) How stable is your income?",
+        q5a: "Very stable",
+        q5b: "Somewhat stable",
+        q5c: "Unstable but with high growth potential",
+        btnResult: "Get My Result",
+        btnReset: "Reset",
+        privacyNote: "Your answers are not stored anywhere. Everything is calculated in your browser.",
+        adviceTitle: "Personalized Advice",
+        disclaimer: "Disclaimer: This quiz is for educational purposes only and does not provide financial advice.",
+        whyTitle: "Why Risk Tolerance Matters",
+        whyText: "Investors react differently to uncertainty. Knowing your risk tolerance helps you choose a strategy you can stick with during market ups and downs.",
+        profilesTitle: "Investor Profiles Explained",
+        profConTitle: "Conservative",
+        profConText: ": prioritizes stability and capital protection.",
+        profBalTitle: "Balanced",
+        profBalText: ": seeks steady growth with controlled risk.",
+        profAggTitle: "Aggressive",
+        profAggText: ": accepts higher volatility for higher long-term returns."
+      },
+      tr: {
+        heroTitle: "Ne Tür Bir Yatırımcısın?",
+        heroSub: "Kısa bir test ile risk toleransını ölç ve kişiselleştirilmiş, eğitim amaçlı öneriler al.",
+        langLabel: "Dil",
+        quizTitle: "Testi Çöz",
+        quizIntro: "Dürüstçe cevapla. Doğru-yanlış yok; önemli olan belirsizliğe ne kadar dayanabildiğin.",
+        q1: "1) Yatırımın 1 ayda %15 düşerse ne yaparsın?",
+        q1a: "Daha fazla zarar olmadan hemen satarım",
+        q1b: "Bekler ve durumu izlerim",
+        q1c: "Daha düşük fiyattan alım yaparım",
+        q2: "2) Yatırım hedefin nedir?",
+        q2a: "Birikimimi korumak",
+        q2b: "Büyüme ve güvenliği dengelemek",
+        q2c: "Uzun vadede en yüksek büyümeyi hedeflemek",
+        q3: "3) Yatırımlarını ne kadar süre tutmayı planlıyorsun?",
+        q3a: "3 yıldan az",
+        q3b: "3–10 yıl",
+        q3c: "10 yıldan fazla",
+        q4: "4) Hangi portföy sana daha rahat hissettirir?",
+        q4a: "Ağırlıklı tahvil / sabit getirili",
+        q4b: "Çeşitlendirilmiş karışım (hisse, tahvil ve altın)",
+        q4c: "Ağırlıklı yüksek oynaklık (hisse ve kripto paralar)",
+        q5: "5) Gelirin ne kadar istikrarlı?",
+        q5a: "Çok istikrarlı",
+        q5b: "Kısmen istikrarlı",
+        q5c: "Düzensiz ama artma potansiyeli yüksek",
+        btnResult: "Sonucumu Göster",
+        btnReset: "Sıfırla",
+        privacyNote: "Cevapların kaydedilmez. Her şey tarayıcında hesaplanır.",
+        adviceTitle: "Kişiselleştirilmiş Öneriler",
+        disclaimer: "Uyarı: Bu test yalnızca eğitim amaçlıdır, yatırım tavsiyesi değildir.",
+        whyTitle: "Risk Toleransı Neden Önemli?",
+        whyText: "Yatırımcılar belirsizliğe farklı tepki verir. Risk toleransını bilmek, piyasa iniş-çıkışlarında sürdürebileceğin bir strateji seçmene yardımcı olur.",
+        profilesTitle: "Profil Açıklamaları",
+        profConTitle: "Muhafazakâr",
+        profConText: ": istikrar ve sermaye korunmasına öncelik verir.",
+        profBalTitle: "Dengeli",
+        profBalText: ": kontrollü riskle istikrarlı büyüme hedefler.",
+        profAggTitle: "Agresif",
+        profAggText: ": uzun vadeli daha yüksek getiri için dalgalanmayı kabul eder."
+      }
+    };
+
+    let currentLang = "en";
+
+    const btnEN = document.getElementById("btnEN");
+    const btnTR = document.getElementById("btnTR");
+
+    function applyLanguage(lang){
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      btnEN.classList.toggle("active", lang === "en");
+      btnTR.classList.toggle("active", lang === "tr");
+      btnEN.setAttribute("aria-pressed", String(lang === "en"));
+      btnTR.setAttribute("aria-pressed", String(lang === "tr"));
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+
+      if (resultBox.style.display === "block" && lastProfile) {
+        renderProfile(lastProfile, lastScore);
+      }
+    }
+
+    btnEN.addEventListener("click", () => applyLanguage("en"));
+    btnTR.addEventListener("click", () => applyLanguage("tr"));
+
+    const form = document.getElementById("quizForm");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSummary = document.getElementById("resultSummary");
+    const adviceList = document.getElementById("adviceList");
+    const scoreLine = document.getElementById("scoreLine");
+    const badge = document.getElementById("badge");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let lastProfile = null;
+    let lastScore = null;
+
+    function setBadge(profile){
+      badge.className = "badge " + (profile === "conservative" ? "b-conservative" :
+                                   profile === "balanced" ? "b-balanced" : "b-aggressive");
+      const labels = {
+        en: { conservative: "Conservative", balanced: "Balanced", aggressive: "Aggressive" },
+        tr: { conservative: "Muhafazakâr", balanced: "Dengeli", aggressive: "Agresif" }
+      };
+      badge.textContent = labels[currentLang][profile];
+    }
+
+    function renderAdvice(items){
+      adviceList.innerHTML = "";
+      items.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        adviceList.appendChild(li);
+      });
+    }
+
+    function renderProfile(profile, score){
+      setBadge(profile);
+
+      if (currentLang === "en") {
+        if (profile === "conservative") {
+          resultTitle.textContent = "You are a Conservative Investor";
+          resultSummary.textContent = "You prefer stability and low risk. Protecting your capital matters more than chasing high returns.";
+          renderAdvice([
+            "Prioritize capital protection and liquidity (keep an emergency fund).",
+            "Prefer lower-volatility assets such as bonds and fixed-income instruments.",
+            "Gold can be used as a hedge against inflation and economic uncertainty (as part of a diversified portfolio).",
+            "Avoid frequent trading and speculative assets.",
+            "Follow a disciplined long-term plan and review it periodically."
+          ]);
+        } else if (profile === "balanced") {
+          resultTitle.textContent = "You are a Balanced Investor";
+          resultSummary.textContent = "You are comfortable with moderate risk and aim for steady growth.";
+          renderAdvice([
+            "Use a diversified mix of stocks and bonds (you may add a small gold allocation if desired).",
+            "Spread investments across sectors and regions.",
+            "Rebalance periodically (e.g., every 6–12 months).",
+            "Avoid emotional decisions during market fluctuations.",
+            "Set clear goals and time horizons for your investments."
+          ]);
+        } else {
+          resultTitle.textContent = "You are an Aggressive Investor";
+          resultSummary.textContent = "You can tolerate volatility for potentially higher long-term returns.";
+          renderAdvice([
+            "Maintain a long-term horizon and expect short-term fluctuations.",
+            "Focus on growth-oriented assets, but diversify across sectors.",
+            "Avoid over-concentration in a single stock/coin/sector.",
+            "Have a plan for downturns so you don’t panic-sell.",
+            "Review risk regularly as your income and goals may change."
+          ]);
+        }
+        scoreLine.textContent = `Your score: ${score} / 10`;
+      } else {
+        if (profile === "conservative") {
+          resultTitle.textContent = "Muhafazakâr Yatırımcısın";
+          resultSummary.textContent = "İstikrara ve düşük riske önem veriyorsun. Sermayenin korunması senin için yüksek getiriden daha öncelikli.";
+          renderAdvice([
+            "Sermaye korunmasına ve likiditeye öncelik ver (acil durum fonu oluştur).",
+            "Tahvil ve sabit getirili araçlar gibi daha düşük oynaklıklı varlıkları tercih et.",
+            "Altın, enflasyon ve ekonomik belirsizliğe karşı koruma amaçlı (çeşitlendirilmiş portföy içinde) kullanılabilir.",
+            "Sık al-sat ve spekülatif varlıklardan kaçın.",
+            "Disiplinli bir uzun vadeli plan uygula ve belirli aralıklarla gözden geçir."
+          ]);
+        } else if (profile === "balanced") {
+          resultTitle.textContent = "Dengeli Yatırımcısın";
+          resultSummary.textContent = "Orta düzey riske uygunsun ve istikrarlı büyüme hedefliyorsun.";
+          renderAdvice([
+            "Hisse ve tahvilden oluşan çeşitlendirilmiş bir karışım kullan (istersen küçük bir altın payı ekleyebilirsin).",
+            "Yatırımlarını sektörler ve bölgeler arasında dağıt.",
+            "Belirli aralıklarla (ör. 6–12 ayda bir) yeniden dengeleme yap.",
+            "Piyasa dalgalanmalarında duygusal karar vermekten kaçın.",
+            "Yatırımlar için net hedefler ve zaman ufku belirle."
+          ]);
+        } else {
+          resultTitle.textContent = "Agresif Yatırımcısın";
+          resultSummary.textContent = "Uzun vadede daha yüksek getiri için dalgalanmayı tolere edebilirsin.";
+          renderAdvice([
+            "Uzun vadeli düşün ve kısa vadeli dalgalanmalara hazır ol.",
+            "Büyüme odaklı varlıklara yönel ama sektörler arasında çeşitlendir.",
+            "Tek bir hisse/coin/sektöre aşırı yoğunlaşma yapma.",
+            "Düşüş dönemleri için planın olsun; panikle satış yapma.",
+            "Gelir ve hedeflerin değişebileceği için riskini düzenli kontrol et."
+          ]);
+        }
+        scoreLine.textContent = `Puanın: ${score} / 10`;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const data = new FormData(form);
+      const score =
+        Number(data.get("q1")) +
+        Number(data.get("q2")) +
+        Number(data.get("q3")) +
+        Number(data.get("q4")) +
+        Number(data.get("q5"));
+
+      let profile;
+      if (score <= 3) profile = "conservative";
+      else if (score <= 6) profile = "balanced";
+      else profile = "aggressive";
+
+      lastProfile = profile;
+      lastScore = score;
+
+      renderProfile(profile, score);
+
+      resultBox.style.display = "block";
+      resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      resultBox.style.display = "none";
+      lastProfile = null;
+      lastScore = null;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    applyLanguage("en");
+  </script>
+</body>
+</html>
